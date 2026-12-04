@@ -3,9 +3,9 @@ import dotenenv from 'dotenv'
 import monngoose from 'mongoose';   
 import {DB_NAME} from './constants.js'
 
-import exress from 'express'
+import express from 'express'
 import connectDB from './db/index.js';
-const app = exress()
+import {app} from './app.js'
 
 dotenenv.config({
     path: './.env'
@@ -19,5 +19,5 @@ connectDB()
     })
 })
 .catch((err) => {
-    consle.log('Error connecting to database', err)
+    console.log('Error connecting to database', err)
 })
