@@ -12,7 +12,7 @@ router.route("/register").post(
     registerUser
 );
 
-router.route("/login").post(upload.none(),loginUser);
-router.route("/logout").post(upload.none(),logoutUser);
+router.post("/login", upload.none(), loginUser);
+router.post("/logout", upload.none(), logoutUser);
 
 export default router;
