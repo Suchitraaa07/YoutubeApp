@@ -1,0 +1,107 @@
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { uploadOnCloudinary } from "../utils/cloudinary.js";
+import { Video } from "../models/video.models.js";
+
+const publishVideo = asyncHandler(async (req, res) => {
+
+    // 1. Get title and description from req.body
+    const {title, description} = req.body;
+
+    // 2. Get video file from req.file
+    const videoFile = req.file;
+
+    // 3. Validate the inputs
+    if (!title || !description || !videoFile) {
+        return res.status(400).json({ message: "All fields are required" });
+    }
+
+    // 4. Upload video to Cloudinary
+    const uploadVideo = await uploadOnCloudinary(videoFile.path);
+    if (!uploadVideo) {
+    return res.status(500).json({ message: "Video upload failed" });
+}
+
+    // 5. Save video details in MongoDB
+    const video = new Video({
+        title,
+        description,
+        videoUrl: uploadVideo.secure_url
+    });
+
+    // 6. Send response
+    res.status(201).json({
+        success: true,
+        video
+    });
+});
+
+const getAllVideos = asyncHandler(async (req, res) => {
+    const videos = await Video.find();
+    res.status(200).json({
+        success: true,
+        videos
+    });
+});
+
+const getVideoById = asyncHandler(async (req, res) => {
+    const videoId = req.params.id;
+    const video = await Video.findById(videoId);    
+
+    if (!video) {
+        return res.status(404).json({ message: "Video not found" });
+    }
+
+    res.status(200).json({
+        success: true,
+        video
+    });
+});
+
+const updateVideo = asyncHandler(async (req, res) => {
+    const videoId = req.params.id;
+    const { title, description } = req.body;
+    const videoFile = req.file;
+
+    const video = await Video.findById(videoId);
+    if (!video) {
+        return res.status(404).json({ message: "Video not found" });
+    }
+
+    // Update video details
+    video.title = title;
+    video.description = description;
+
+    // If a new video file is uploaded, update the video URL
+    if (videoFile) {
+        const uploadVideo = await uploadVideoToCloudinary(videoFile.path);
+        if (!uploadVideo) {
+            return res.status(500).json({ message: "Video update failed" });
+        }
+        video.videoUrl = uploadVideo.secure_url;
+    }
+
+    await video.save();
+
+    res.status(200).json({
+        success: true,
+        video
+    });
+});
+
+const deleteVideo = asyncHandler(async (req, res) => {
+    const videoId = req.params.id;
+
+    const video = await Video.findById(videoId);
+    if (!video) {
+        return res.status(404).json({ message: "Video not found" });
+    }
+
+    await Video.findByIdAndDelete(videoId);
+
+    res.status(200).json({
+        success: true,
+        message: "Video deleted successfully"
+    });
+});
+
+export { publishVideo, getAllVideos, getVideoById, updateVideo, deleteVideo };
