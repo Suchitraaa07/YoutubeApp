@@ -19,7 +19,7 @@ const getSubscribers = asyncHandler(async (req, res) => {
 const subscribe = asyncHandler( async (req, res) => {
 
     const subscribeTo = () => {
-
+        
     }
 })
 
