@@ -8,25 +8,31 @@ const publishVideo = asyncHandler(async (req, res) => {
     const {title, description} = req.body;
 
     // 2. Get video file from req.file
-    const videoFile = req.file;
+    const videoFile = req.files.video?.[0];
+    const thumbnailFile = req.files.thumbnail?.[0];
 
     // 3. Validate the inputs
-    if (!title || !description || !videoFile) {
+    if (!title || !description || !videoFile || !thumbnailFile) {
         return res.status(400).json({ message: "All fields are required" });
     }
 
     // 4. Upload video to Cloudinary
     const uploadVideo = await uploadOnCloudinary(videoFile.path);
-    if (!uploadVideo) {
-    return res.status(500).json({ message: "Video upload failed" });
+    const uploadThumbnail = await uploadOnCloudinary(thumbnailFile.path);
+
+    if (!uploadVideo || !uploadThumbnail) {
+    return res.status(500).json({ message: "Video or thumbnail upload failed" });
 }
 
     // 5. Save video details in MongoDB
     const video = new Video({
         title,
         description,
-        videoUrl: uploadVideo.secure_url
+        duration: uploadVideo.duration ,
+        videoFile: uploadVideo.secure_url,
+        thumbnail: uploadThumbnail.secure_url
     });
+    await video.save();
 
     // 6. Send response
     res.status(201).json({
@@ -73,7 +79,7 @@ const updateVideo = asyncHandler(async (req, res) => {
 
     // If a new video file is uploaded, update the video URL
     if (videoFile) {
-        const uploadVideo = await uploadVideoToCloudinary(videoFile.path);
+        const uploadVideo = await uploadOnCloudinary(videoFile.path);
         if (!uploadVideo) {
             return res.status(500).json({ message: "Video update failed" });
         }
