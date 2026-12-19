@@ -1,12 +1,12 @@
 import { Router} from 'express';
 import { likeVideo , unlikeVideo, likedVideos, likes} from '../controllers/likes.controller.js';
-import jwt from 'jsonwebtoken';
+import { verifyJWT } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
-router.post('/:videoId', likeVideo);
-router.delete('/:videoId', unlikeVideo);
-// router.get('/:userId/likedVideos', verifyJWT, likedVideos);
+router.post('/:videoId', verifyJWT, likeVideo);
+router.delete('/:videoId', verifyJWT, unlikeVideo);
+router.get('/likedVideos', verifyJWT, likedVideos);
 router.get('/:videoId/likes', likes);
 
 export default router;

@@ -7,7 +7,7 @@ const likeSchema = new Schema(
             ref: "User"
         },
 
-        videos: {
+        video: {
             type: Schema.Types.ObjectId,
             ref: "Video"
         }
