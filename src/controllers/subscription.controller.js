@@ -37,4 +37,3 @@ const subscribe = asyncHandler( async (req, res) => {
 )
 
 export { getSubscribers, subscribe };
-
