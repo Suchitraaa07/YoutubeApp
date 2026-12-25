@@ -30,7 +30,8 @@ const publishVideo = asyncHandler(async (req, res) => {
         description,
         duration: uploadVideo.duration ,
         videoFile: uploadVideo.secure_url,
-        thumbnail: uploadThumbnail.secure_url
+        thumbnail: uploadThumbnail.secure_url,
+        owner: req.user._id
     });
     await video.save();
 
@@ -66,16 +67,21 @@ const getVideoById = asyncHandler(async (req, res) => {
 const updateVideo = asyncHandler(async (req, res) => {
     const videoId = req.params.id;
     const { title, description } = req.body;
-    const videoFile = req.file;
+    const videoFile = req.files?.video?.[0];
+    const thumbnailFile = req.files?.thumbnail?.[0];
 
     const video = await Video.findById(videoId);
     if (!video) {
         return res.status(404).json({ message: "Video not found" });
     }
 
+    if (!video.owner?.equals(req.user._id)) {
+        return res.status(403).json({ message: "You cannot update this video" });
+    }
+
     // Update video details
-    video.title = title;
-    video.description = description;
+    if (title !== undefined) video.title = title;
+    if (description !== undefined) video.description = description;
 
     // If a new video file is uploaded, update the video URL
     if (videoFile) {
@@ -83,7 +89,15 @@ const updateVideo = asyncHandler(async (req, res) => {
         if (!uploadVideo) {
             return res.status(500).json({ message: "Video update failed" });
         }
-        video.videoUrl = uploadVideo.secure_url;
+        video.videoFile = uploadVideo.secure_url;
+        video.duration = uploadVideo.duration;
+    }
+    if (thumbnailFile) {
+        const uploadThumbnail = await uploadOnCloudinary(thumbnailFile.path);
+        if (!uploadThumbnail) {
+            return res.status(500).json({ message: "Thumbnail update failed" });
+        }
+        video.thumbnail = uploadThumbnail.secure_url;
     }
 
     await video.save();
@@ -100,6 +114,10 @@ const deleteVideo = asyncHandler(async (req, res) => {
     const video = await Video.findById(videoId);
     if (!video) {
         return res.status(404).json({ message: "Video not found" });
+    }
+
+    if (!video.owner?.equals(req.user._id)) {
+        return res.status(403).json({ message: "You cannot delete this video" });
     }
 
     await Video.findByIdAndDelete(videoId);

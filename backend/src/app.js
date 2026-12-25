@@ -28,6 +28,6 @@ app.use("/api/v1/videos", videoRoutes);
 app.use("/api/v1/subscription", subscriptionRoutes);
 app.use("/api/v1/likes", likeRoutes);
 app.use("/api/v1/comments", commentsRoutes);
-app.use("/api/v1/playlit", playlistRoutes);
+app.use("/api/v1/playlist", playlistRoutes);
 
 export {app}

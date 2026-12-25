@@ -1,16 +1,15 @@
-# React + Vite
+# Streamline frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite client for the repository's Express video API.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Copy `.env.example` to `.env` and set `VITE_API_URL` to the backend API root, including `/api/v1` (for example `http://localhost:8000/api/v1`).
+2. Start the backend and configure its `CORS_ORIGIN` to the frontend origin, such as `http://localhost:5173`. Credentialed requests are required for its HTTP-only auth cookies.
+3. Run `npm install` and `npm run dev` from this folder.
 
-## React Compiler
+## API integration
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The client uses the existing `/users/register`, `/users/login`, `/users/logout`, `/users/getuser`, `/videos`, and `/videos/:id` routes. Video cards and the watch page use the backend's `videos`, `videoFile`, and `thumbnail` fields; registration submits the required avatar as multipart form data and signs in after the existing registration response.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The backend's `/users/getuser` handler reads `req.user` but previously had no JWT middleware on its route. Its route now applies the existing `verifyJWT` middleware so the client can restore its HTTP-only cookie session after refresh. Search filters the fetched feed locally because no search endpoint exists.

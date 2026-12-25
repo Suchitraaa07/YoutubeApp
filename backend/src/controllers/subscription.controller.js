@@ -10,7 +10,7 @@ const getSubscribers = asyncHandler(async (req, res) => {
         {
         channel: channelId
         }
-    )).populate("subscriber")
+    )).populate("subscriber", "username fullName avatar")
 
     const subscriberDetails = subscribers.map((sub) => sub.subscriber);
     return res.status(200).json(

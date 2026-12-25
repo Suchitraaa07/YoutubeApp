@@ -1,15 +1,11 @@
-import dotenenv from 'dotenv'
+import dotenv from 'dotenv';
 
-import monngoose from 'mongoose';   
-import {DB_NAME} from './constants.js'
-
-import express from 'express'
-import connectDB from './db/index.js';
-import {app} from './app.js'
-
-dotenenv.config({
+dotenv.config({
     path: './.env'
-})
+});
+
+const { app } = await import('./app.js');
+const { default: connectDB } = await import('./db/index.js');
 
 
 connectDB()

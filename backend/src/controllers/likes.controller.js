@@ -66,11 +66,9 @@ const likedVideos = asyncHandler(async (req, res) => {
 const likes = asyncHandler(async (req, res) => {
     const {videoId} = req.params;
     const count = await Like.countDocuments( {video: videoId})
-    if (count) {
-        return res.status(200).json(
-            new ApiResponse(200, count, "Number of likes fetched successfully!")
-        )
-    }
+    return res.status(200).json(
+        new ApiResponse(200, count, "Number of likes fetched successfully!")
+    )
 })
 
 export {likeVideo, unlikeVideo, likedVideos, likes};

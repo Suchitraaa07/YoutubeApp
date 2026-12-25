@@ -48,7 +48,7 @@ const getComments = asyncHandler( async (req, res) => {
         {
             video : videoId
         }
-    ).populate("user")
+    ).populate("user", "username fullName avatar")
     if (comments) {
         return res.status(200).json(
             new ApiResponse(200, comments, "All comments fetched successfully")
