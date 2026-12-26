@@ -7,6 +7,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import WatchVideo from "./pages/WatchVideo";
+import UploadVideo from "./pages/UploadVideo";
 
 function AppLayout() {
   const { sessionError, refreshUser } = useAuth();
@@ -27,6 +28,7 @@ function AppLayout() {
           <Routes>
             <Route path="/" element={<Home key={location.search} />} />
             <Route path="/watch/:videoId" element={<WatchVideo />} />
+            <Route path="/upload" element={<ProtectedRoute><UploadVideo /></ProtectedRoute>} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/account" element={<ProtectedRoute><Navigate to="/" replace /></ProtectedRoute>} />
